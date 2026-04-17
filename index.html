@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sovg'a</title>
+  <style>
+    :root{
+      --bg:#050506;
+      --bg2:#0b0b0d;
+      --btn1:#5c1719;
+      --btn2:#1f1f24;
+      --text:#f5f5f5;
+      --muted:#a7a7ad;
+      --red:#ff4d57;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top, #131318 0%, var(--bg) 35%, #020203 100%);
+      color: var(--text);
+    }
+
+    body.white-mode {
+      background: #ffffff !important;
+      transition: background 0.15s ease;
+    }
+
+    .wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(92vw, 420px);
+      text-align: center;
+      padding: 28px 22px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 18px 60px rgba(0,0,0,0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+    }
+
+    p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .gift-btn {
+      appearance: none;
+      border: 0;
+      outline: none;
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 18px;
+      cursor: pointer;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      background: linear-gradient(135deg, var(--btn1), var(--btn2) 55%, #3a0f12);
+      box-shadow:
+        0 8px 22px rgba(255, 77, 87, 0.15),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .gift-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .gift-btn:active { transform: translateY(1px) scale(0.99); }
+
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #7f7f88;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(92vw, 360px);
+      border-radius: 22px;
+      background: #111114;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 20px 70px rgba(0,0,0,0.6);
+      padding: 22px 18px 18px;
+      text-align: center;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .modal p {
+      margin: 0 0 18px;
+      color: #b6b6be;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      border: 0;
+      padding: 14px 12px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .yes {
+      background: #ffffff;
+      color: #111;
+    }
+
+    .no {
+      background: #2a2a31;
+      color: #fff;
+    }
+
+    /* Ultra white screen */
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      display: none;
+      z-index: 50;
+    }
+
+    .flash.show {
+      display: block;
+    }
+
+    .flash-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #000;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding: 24px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="mainUI">
+    <div class="card">
+      <h1>Sovg'a tayyor siz uchun</h1>
+      <p>Siz uchun kichik bir narsa bor. Tugmani bosing.</p>
+      <button class="gift-btn" id="giftBtn">Sovg'angizni oling :3</button>
+      <div class="hint"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2>Ruxsat berasizmi?</h2>
+      <p>Ruxsatda tayyormisiz?</p>
+      <div class="actions">
+        <button class="btn no" id="noBtn">Yo'q</button>
+        <button class="btn yes" id="yesBtn">Ha</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flash" id="flash">
+    <div class="flash-text">✨ Sovg'a ochildi ✨</div>
+  </div>
+
+  <script>
+    const giftBtn = document.getElementById('giftBtn');
+    const modal = document.getElementById('modal');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const flash = document.getElementById('flash');
+    const mainUI = document.getElementById('mainUI');
+
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {
+        // brauzer ruxsat bermasa ham sayt ishlaydi
+      }
+    }
+
+    async function goFullscreen() {
+      try {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          await el.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    function showWhiteScreen() {
+      document.body.classList.add('white-mode');
+      mainUI.style.display = 'none';
+      modal.classList.remove('show');
+      flash.classList.add('show');
+      document.title = '...';
+    }
+
+    giftBtn.addEventListener('click', () => {
+      modal.classList.add('show');
+    });
+
+    noBtn.addEventListener('click', () => {
+      modal.classList.remove('show');
+    });
+
+    yesBtn.addEventListener('click', async () => {
+      modal.classList.remove('show');
+      await goFullscreen();
+      await requestWakeLock();
+      showWhiteScreen();
+    });
+
+    // Ekrandan chiqib ketganda yana wake lock so'rash
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && flash.classList.contains('show')) {
+        await requestWakeLock();
+      }
+    });
+  </script>
+</body>
+</html>
